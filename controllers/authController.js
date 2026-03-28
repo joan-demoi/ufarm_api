@@ -94,3 +94,47 @@ exports.verifyOTP = async (req, res) => {
         res.status(500).json({ message: "Server error during verification." });
     }
 };
+// GOOGLE LOGIN FUNCTION
+exports.googleLogin = async (req, res) => {
+  const { full_name, email, google_id, picture } = req.body;
+  try {
+    // Check if user exists
+    const [existingUsers] = await db.execute('SELECT * FROM Users WHERE email = ?', [email]);
+    
+    if (existingUsers.length > 0) {
+      // User exists — log them in
+      const user = existingUsers[0];
+      const token = jwt.sign(
+        { id: user.id, email: user.email },
+        process.env.JWT_SECRET,
+        { expiresIn: '1d' }
+      );
+      return res.status(200).json({
+        message: 'Login successful!',
+        token,
+        user: { id: user.id, full_name: user.full_name, email: user.email }
+      });
+    }
+
+    // User doesn't exist — create account
+    const sql = `INSERT INTO Users (full_name, email, auth_provider, is_verified)
+                 VALUES (?, ?, 'Google', TRUE)`;
+    const [result] = await db.execute(sql, [full_name, email]);
+
+    const token = jwt.sign(
+      { id: result.insertId, email },
+      process.env.JWT_SECRET,
+      { expiresIn: '1d' }
+    );
+
+    return res.status(201).json({
+      message: 'Account created!',
+      token,
+      user: { id: result.insertId, full_name, email }
+    });
+
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Server error during Google login.' });
+  }
+};
