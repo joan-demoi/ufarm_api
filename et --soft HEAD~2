@@ -1,0 +1,123 @@
+[33mcommit 457f58274b21b1f072ed8e93ce5a749db6a0e8b3[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmaster[m[33m)[m
+Author: joan akao <joanakao@gmail.com>
+Date:   Sat Mar 28 18:55:45 2026 +0300
+
+    initial commit
+
+ .gitignore | Bin [31m40[m -> [32m88[m bytes
+ 1 file changed, 0 insertions(+), 0 deletions(-)
+
+[33mcommit 2357bc416cec7145b432b8da2a9358b59d7da363[m
+Author: joan akao <joanakao@gmail.com>
+Date:   Sat Mar 28 18:44:28 2026 +0300
+
+    initial commit
+
+ .env                                               |     20 [32m+[m
+ .gitignore                                         |    Bin [31m0[m -> [32m40[m bytes
+ backend-status.ps1                                 |     63 [32m+[m
+ config/db.js                                       |     18 [32m+[m
+ config/multer.js                                   |     16 [32m+[m
+ controllers/aiController.js                        |     42 [32m+[m
+ controllers/authController.js                      |     96 [32m+[m
+ controllers/calendarController.js                  |     90 [32m+[m
+ controllers/journalController.js                   |     71 [32m+[m
+ controllers/paymentController.js                   |     25 [32m+[m
+ controllers/userController.js                      |     46 [32m+[m
+ controllers/weatherController.js                   |     48 [32m+[m
+ farm-report.pdf                                    |    Bin [31m0[m -> [32m1648[m bytes
+ final-test.ps1                                     |    128 [32m+[m
+ journal-test.txt                                   |    Bin [31m0[m -> [32m88[m bytes
+ middleware/authMiddleware.js                       |     29 [32m+[m
+ middleware/rateLimitMiddleware.js                  |     28 [32m+[m
+ node_modules/.bin/node-gyp-build                   |     16 [32m+[m
+ node_modules/.bin/node-gyp-build-optional          |     16 [32m+[m
+ node_modules/.bin/node-gyp-build-optional.cmd      |     17 [32m+[m
+ node_modules/.bin/node-gyp-build-optional.ps1      |     28 [32m+[m
+ node_modules/.bin/node-gyp-build-test              |     16 [32m+[m
+ node_modules/.bin/node-gyp-build-test.cmd          |     17 [32m+[m
+ node_modules/.bin/node-gyp-build-test.ps1          |     28 [32m+[m
+ node_modules/.bin/node-gyp-build.cmd               |     17 [32m+[m
+ node_modules/.bin/node-gyp-build.ps1               |     28 [32m+[m
+ node_modules/.bin/semver                           |     16 [32m+[m
+ node_modules/.bin/semver.cmd                       |     17 [32m+[m
+ node_modules/.bin/semver.ps1                       |     28 [32m+[m
+ node_modules/.package-lock.json                    |   1614 [32m+[m
+ node_modules/@google/generative-ai/LICENSE         |    202 [32m+[m
+ node_modules/@google/generative-ai/README.md       |     20 [32m+[m
+ .../@google/generative-ai/dist/generative-ai.d.ts  |   1395 [32m+[m
+ node_modules/@google/generative-ai/dist/index.js   |   1530 [32m+[m
+ .../@google/generative-ai/dist/index.js.map        |      1 [32m+[m
+ node_modules/@google/generative-ai/dist/index.mjs  |   1520 [32m+[m
+ .../@google/generative-ai/dist/index.mjs.map       |      1 [32m+[m
+ .../generative-ai/dist/scripts/check-format.d.ts   |     17 [32m+[m
+ .../dist/scripts/format-patterns.d.ts              |     18 [32m+[m
+ .../generative-ai/dist/scripts/license.d.ts        |     17 [32m+[m
+ .../generative-ai/dist/scripts/run-format.d.ts     |     17 [32m+[m
+ .../@google/generative-ai/dist/server/index.js     |    838 [32m+[m
+ .../@google/generative-ai/dist/server/index.js.map |      1 [32m+[m
+ .../@google/generative-ai/dist/server/index.mjs    |    835 [32m+[m
+ .../generative-ai/dist/server/index.mjs.map        |      1 [32m+[m
+ .../dist/server/scripts/check-format.d.ts          |     17 [32m+[m
+ .../dist/server/scripts/format-patterns.d.ts       |     18 [32m+[m
+ .../generative-ai/dist/server/scripts/license.d.ts |     17 [32m+[m
+ .../dist/server/scripts/run-format.d.ts            |     17 [32m+[m
+ .../@google/generative-ai/dist/server/server.d.ts  |    875 [32m+[m
+ .../generative-ai/dist/server/src/errors.d.ts      |     57 [32m+[m
+ .../generative-ai/dist/server/src/gen-ai.d.ts      |     36 [32m+[m
+ .../generative-ai/dist/server/src/index.d.ts       |     19 [32m+[m
+ .../server/src/methods/chat-session-helpers.d.ts   |     22 [32m+[m
+ .../dist/server/src/methods/chat-session.d.ts      |     57 [32m+[m
+ .../dist/server/src/methods/count-tokens.d.ts      |     18 [32m+[m
+ .../dist/server/src/methods/embed-content.d.ts     |     19 [32m+[m
+ .../dist/server/src/methods/generate-content.d.ts  |     19 [32m+[m
+ .../dist/server/src/models/generative-model.d.ts   |     83 [32m+[m
+ .../dist/server/src/requests/request-helpers.d.ts  |     22 [32m+[m
+ .../dist/server/src/requests/request.d.ts          |     46 [32m+[m
+ .../dist/server/src/requests/response-helpers.d.ts |     31 [32m+[m
+ .../dist/server/src/requests/stream-reader.d.ts    |     37 [32m+[m
+ .../dist/server/src/server/cache-manager.d.ts      |     47 [32m+[m
+ .../dist/server/src/server/constants.d.ts          |     24 [32m+[m
+ .../dist/server/src/server/file-manager.d.ts       |     57 [32m+[m
+ .../dist/server/src/server/index.d.ts              |     19 [32m+[m
+ .../dist/server/src/server/request.d.ts            |     42 [32m+[m
+ .../generative-ai/dist/server/types/content.d.ts   |    230 [32m+[m
+ .../generative-ai/dist/server/types/enums.d.ts     |    120 [32m+[m
+ .../dist/server/types/function-calling.d.ts        |    241 [32m+[m
+ .../generative-ai/dist/server/types/index.d.ts     |     22 [32m+[m
+ .../generative-ai/dist/server/types/requests.d.ts  |    223 [32m+[m
+ .../generative-ai/dist/server/types/responses.d.ts |    216 [32m+[m
+ .../dist/server/types/search-grounding.d.ts        |    177 [32m+[m
+ .../dist/server/types/server/caching.d.ts          |    111 [32m+[m
+ .../dist/server/types/server/files.d.ts            |     86 [32m+[m
+ .../dist/server/types/server/index.d.ts            |     22 [32m+[m
+ .../dist/server/types/server/shared.d.ts           |     45 [32m+[m
+ .../@google/generative-ai/dist/src/errors.d.ts     |     57 [32m+[m
+ .../@google/generative-ai/dist/src/gen-ai.d.ts     |     36 [32m+[m
+ .../@google/generative-ai/dist/src/index.d.ts      |     19 [32m+[m
+ .../dist/src/methods/chat-session-helpers.d.ts     |     22 [32m+[m
+ .../dist/src/methods/chat-session.d.ts             |     57 [32m+[m
+ .../dist/src/methods/count-tokens.d.ts             |     18 [32m+[m
+ .../dist/src/methods/embed-content.d.ts            |     19 [32m+[m
+ .../dist/src/methods/generate-content.d.ts         |     19 [32m+[m
+ .../dist/src/models/generative-model.d.ts          |     83 [32m+[m
+ .../dist/src/requests/request-helpers.d.ts         |     22 [32m+[m
+ .../generative-ai/dist/src/requests/request.d.ts   |     46 [32m+[m
+ .../dist/src/requests/response-helpers.d.ts        |     31 [32m+[m
+ .../dist/src/requests/stream-reader.d.ts           |     37 [32m+[m
+ .../dist/src/server/cache-manager.d.ts             |     47 [32m+[m
+ .../generative-ai/dist/src/server/constants.d.ts   |     24 [32m+[m
+ .../dist/src/server/file-manager.d.ts              |     57 [32m+[m
+ .../generative-ai/dist/src/server/index.d.ts       |     19 [32m+[m
+ .../generative-ai/dist/src/server/request.d.ts     |     42 [32m+[m
+ .../@google/generative-ai/dist/tsdoc-metadata.json |     11 [32m+[m
+ .../@google/generative-ai/dist/types/content.d.ts  |    230 [32m+[m
+ .../@google/generative-ai/dist/types/enums.d.ts    |    120 [32m+[m
+ .../generative-ai/dist/types/function-calling.d.ts |    241 [32m+[m
+ .../@google/generative-ai/dist/types/index.d.ts    |     22 [32m+[m
+ .../@google/generative-ai/dist/types/requests.d.ts |    223 [32m+[m
+ .../generative-ai/dist/types/responses.d.ts        |    216 [32m+[m
+ .../generative-ai/dist/types/search-grounding.d.ts |    177 [32m+[m
+ .../generative-ai/dist/types/server/caching.d.ts   |    111 [32m+[m
+ .../generative-ai/dist/types/server/files.d.ts     |     86 [32m+[m
+ .../generative-ai/dist/types/server/index.d.ts     |     22 [

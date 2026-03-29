@@ -1,71 +1,77 @@
 const db = require('../config/db');
-const PDFDocument = require('pdfkit');
 
-exports.createEntry = async (req, res) => {
-    const { entry_type, content } = req.body;
-    const userId = req.user.id;
-    const image_url = req.file ? `/uploads/${req.file.filename}` : null;
-
-    try {
-        const sql = `INSERT INTO Farm_Journal (user_id, entry_type, content, image_url)
-                     VALUES (?, ?, ?, ?)`;
-        await db.execute(sql, [userId, entry_type, content, image_url]);
-        res.status(201).json({ message: "Journal entry saved successfully!" });
-    } catch (error) {
-        console.error(error);
-        res.status(500).json({ message: "Error saving journal entry." });
-    }
-};
-
-exports.generateReport = async (req, res) => {
-    const userId = req.user.id;
-
-    try {
-        const [entries] = await db.execute(
-            'SELECT entry_type, content, timestamp FROM Farm_Journal WHERE user_id = ? ORDER BY timestamp DESC',
-            [userId]
-        );
-
-        const doc = new PDFDocument();
-
-        res.setHeader('Content-Type', 'application/pdf');
-        res.setHeader('Content-Disposition', 'attachment; filename=farm_report.pdf');
-
-        doc.pipe(res);
-
-        doc.fontSize(20).text('uFarm - My Farm Journal Report', { align: 'center' });
-        doc.moveDown();
-
-        if (entries.length === 0) {
-            doc.fontSize(12).text('No journal entries found.', { align: 'center' });
-        } else {
-            entries.forEach(entry => {
-                doc.fontSize(12).text(
-                    `[${new Date(entry.timestamp).toDateString()}] - ${entry.entry_type.toUpperCase()}`
-                );
-                doc.fontSize(10).text(entry.content);
-                doc.moveDown();
-            });
-        }
-
-        doc.end();
-    } catch (error) {
-        console.error(error);
-        res.status(500).json({ message: "Error generating the PDF report." });
-    }
-};
-// Add this function to get all journal entries
+// GET all journal entries for a user
 exports.getEntries = async (req, res) => {
-    const userId = req.user.id;
-    
-    try {
-        const [entries] = await db.execute(
-            'SELECT id, entry_type, content, image_url, timestamp FROM Farm_Journal WHERE user_id = ? ORDER BY timestamp DESC',
-            [userId]
-        );
-        res.json(entries);
-    } catch (error) {
-        console.error(error);
-        res.status(500).json({ message: "Error fetching journal entries." });
+  try {
+    const [entries] = await db.execute(
+      'SELECT * FROM JournalEntries WHERE user_id = ? ORDER BY date DESC',
+      [req.user.id]
+    );
+    res.status(200).json({ entries });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Server error getting entries.' });
+  }
+};
+
+// CREATE a journal entry
+exports.createEntry = async (req, res) => {
+  const { date, content, crop, photo_url, voice_duration, ai_insight, from_calendar } = req.body;
+  try {
+    const [result] = await db.execute(
+      `INSERT INTO JournalEntries 
+       (user_id, date, content, crop, photo_url, voice_duration, ai_insight, from_calendar)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      [req.user.id, date, content, crop, photo_url || null, voice_duration || null, ai_insight || null, from_calendar || false]
+    );
+    const [newEntry] = await db.execute(
+      'SELECT * FROM JournalEntries WHERE id = ?',
+      [result.insertId]
+    );
+    res.status(201).json({ message: 'Entry saved!', entry: newEntry[0] });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Server error creating entry.' });
+  }
+};
+
+// DELETE a journal entry
+exports.deleteEntry = async (req, res) => {
+  try {
+    const [result] = await db.execute(
+      'DELETE FROM JournalEntries WHERE id = ? AND user_id = ?',
+      [req.params.id, req.user.id]
+    );
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ message: 'Entry not found.' });
     }
+    res.status(200).json({ message: 'Entry deleted.' });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Server error deleting entry.' });
+  }
+};
+
+// GET seasonal report data
+exports.getReport = async (req, res) => {
+  try {
+    const [entries] = await db.execute(
+      'SELECT * FROM JournalEntries WHERE user_id = ? ORDER BY date DESC',
+      [req.user.id]
+    );
+    const [tasks] = await db.execute(
+      'SELECT * FROM CalendarTasks WHERE user_id = ? AND is_completed = TRUE',
+      [req.user.id]
+    );
+    const crops = [...new Set(entries.map(e => e.crop).filter(Boolean))];
+    res.status(200).json({
+      total_entries: entries.length,
+      crops_monitored: crops.join(', ') || 'None',
+      activities_completed: tasks.length,
+      entries,
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Server error generating report.' });
+  }
 };

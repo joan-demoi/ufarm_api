@@ -1,90 +1,104 @@
 ﻿const db = require('../config/db');
 
-// Get all tasks for the user
+// GET all tasks for a user
 exports.getTasks = async (req, res) => {
-    const userId = req.user.id;
-    
-    try {
-        const [tasks] = await db.execute(
-            "SELECT id, task_name, scheduled_date, is_completed FROM Crop_Calendar WHERE user_id = ? ORDER BY scheduled_date ASC",
-            [userId]
-        );
-        res.json(tasks);
-    } catch (error) {
-        console.error("Error fetching tasks:", error);
-        res.status(500).json({ message: "Error fetching tasks", error: error.message });
-    }
+  try {
+    const [tasks] = await db.execute(
+      'SELECT * FROM CalendarTasks WHERE user_id = ? ORDER BY due_date ASC',
+      [req.user.id]
+    );
+    res.status(200).json({ tasks });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Server error getting tasks.' });
+  }
 };
 
-// Add a new task
+// CREATE a task
 exports.addTask = async (req, res) => {
-    const { task_name, scheduled_date } = req.body;
-    const userId = req.user.id;
-    
-    try {
-        const sql = "INSERT INTO Crop_Calendar (user_id, task_name, scheduled_date, is_completed) VALUES (?, ?, ?, ?)";
-        const [result] = await db.execute(sql, [userId, task_name, scheduled_date, false]);
-        res.status(201).json({ 
-            id: result.insertId, 
-            message: "Task added successfully" 
-        });
-    } catch (error) {
-        console.error("Error adding task:", error);
-        res.status(500).json({ message: "Error adding task", error: error.message });
-    }
+  const { title, description, crop, due_date, ai_generated } = req.body;
+  try {
+    const [result] = await db.execute(
+      `INSERT INTO CalendarTasks (user_id, title, description, crop, due_date, ai_generated)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      [req.user.id, title, description || null, crop || null, due_date, ai_generated || false]
+    );
+    const [newTask] = await db.execute(
+      'SELECT * FROM CalendarTasks WHERE id = ?',
+      [result.insertId]
+    );
+    res.status(201).json({ message: 'Task added!', task: newTask[0] });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Server error adding task.' });
+  }
 };
 
-// Mark task as completed and add to journal
+// COMPLETE a task — removes from calendar and adds to journal
 exports.completeTask = async (req, res) => {
-    const taskId = req.params.id;
-    const userId = req.user.id;
-    
-    try {
-        const [tasks] = await db.execute(
-            "SELECT task_name FROM Crop_Calendar WHERE id = ? AND user_id = ?",
-            [taskId, userId]
-        );
-        
-        if (tasks.length === 0) {
-            return res.status(404).json({ message: "Task not found" });
-        }
-        
-        await db.execute(
-            "UPDATE Crop_Calendar SET is_completed = true WHERE id = ?",
-            [taskId]
-        );
-        
-        const journalEntry = `Completed task: ${tasks[0].task_name}`;
-        await db.execute(
-            "INSERT INTO Farm_Journal (user_id, entry_type, content) VALUES (?, ?, ?)",
-            [userId, "text", journalEntry]
-        );
-        
-        res.json({ message: "Task completed and added to journal" });
-    } catch (error) {
-        console.error("Error completing task:", error);
-        res.status(500).json({ message: "Error completing task", error: error.message });
+  try {
+    const [tasks] = await db.execute(
+      'SELECT * FROM CalendarTasks WHERE id = ? AND user_id = ?',
+      [req.params.id, req.user.id]
+    );
+    if (tasks.length === 0) {
+      return res.status(404).json({ message: 'Task not found.' });
     }
+    const task = tasks[0];
+
+    // Mark task as completed
+    await db.execute(
+      'UPDATE CalendarTasks SET is_completed = TRUE, completed_at = NOW() WHERE id = ?',
+      [req.params.id]
+    );
+
+    // Auto-add to journal
+    await db.execute(
+      `INSERT INTO JournalEntries (user_id, date, content, crop, ai_insight, from_calendar)
+       VALUES (?, CURDATE(), ?, ?, ?, TRUE)`,
+      [
+        req.user.id,
+        `Completed: ${task.title}. ${task.description || ''}`,
+        task.crop,
+        `🤖 AI: Task "${task.title}" completed on schedule. Calendar updated.`
+      ]
+    );
+
+    res.status(200).json({ message: 'Task completed and added to journal!' });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Server error completing task.' });
+  }
 };
 
-// Delete a task
-exports.deleteTask = async (req, res) => {
-    const taskId = req.params.id;
-    const userId = req.user.id;
-    
-    try {
-        const [result] = await db.execute(
-            "DELETE FROM Crop_Calendar WHERE id = ? AND user_id = ?",
-            [taskId, userId]
-        );
-        
-        if (result.affectedRows === 0) {
-            return res.status(404).json({ message: "Task not found" });
-        }
-        
-        res.json({ message: "Task deleted successfully" });
-    } catch (error) {
-        console.error("Error deleting task:", error);
-        res.status(500).json({ message: "Error deleting task", error: error.message });
+// RESCHEDULE a task
+exports.rescheduleTask = async (req, res) => {
+  const { due_date } = req.body;
+  try {
+    const [result] = await db.execute(
+      'UPDATE CalendarTasks SET due_date = ? WHERE id = ? AND user_id = ?',
+      [due_date, req.params.id, req.user.id]
+    );
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ message: 'Task not found.' });
     }
+    res.status(200).json({ message: 'Task rescheduled!' });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Server error rescheduling task.' });
+  }
+};
+
+// DELETE a task
+exports.deleteTask = async (req, res) => {
+  try {
+    await db.execute(
+      'DELETE FROM CalendarTasks WHERE id = ? AND user_id = ?',
+      [req.params.id, req.user.id]
+    );
+    res.status(200).json({ message: 'Task deleted.' });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Server error deleting task.' });
+  }
 };
